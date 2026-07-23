@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sepehr AI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap" rel="stylesheet" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: #080b17;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .app-wrapper {
+            width: 100%;
+            max-width: 1100px;
+            height: 94vh;
+            background: rgba(12, 16, 32, 0.95);
+            backdrop-filter: blur(24px);
+            border-radius: 48px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            box-shadow: 0 50px 100px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.02);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+        .login-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(8, 11, 23, 0.98);
+            backdrop-filter: blur(40px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+            transition: opacity 0.7s ease, visibility 0.7s ease;
+        }
+        .login-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .login-card {
+            background: rgba(18, 24, 46, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 44px;
+            padding: 44px 48px;
+            max-width: 460px;
+            width: 100%;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(16px);
+        }
+        .login-card .brand-icon {
+            text-align: center;
+            font-size: 52px;
+            color: #64ffda;
+            margin-bottom: 8px;
+            display: block;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        .login-card .brand-title {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #64ffda, #00b4d8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+            margin-bottom: 4px;
+        }
+        .login-card .brand-sub {
+            text-align: center;
+            color: #5a6488;
+            font-size: 14px;
+            font-weight: 300;
+            margin-bottom: 28px;
+            letter-spacing: 2px;
+        }
+        .login-card .powered-by {
+            text-align: center;
+            color: #3d4768;
+            font-size: 12px;
+            font-weight: 300;
+            margin-top: 18px;
+            letter-spacing: 1px;
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+            padding-top: 16px;
+            direction: ltr;
+        }
+        .login-card .powered-by strong {
+            color: #64ffda;
+            font-weight: 700;
+            background: linear-gradient(135deg, #64ffda, #00b4d8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .login-card .powered-by i { color: #ffd700; margin: 0 2px; }
+        .input-group { margin-bottom: 14px; }
+        .input-group label {
+            display: block;
+            color: #8892b0;
+            font-size: 12px;
+            margin-bottom: 5px;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            color: #f0f4ff;
+            font-size: 15px;
+            font-family: 'Vazirmatn', sans-serif;
+            outline: none;
+            transition: 0.3s;
+        }
+        .input-group input:focus {
+            border-color: rgba(100, 255, 218, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 0 40px rgba(100, 255, 218, 0.02);
+        }
+        .input-group input::placeholder { color: #2d3655; }
+        .verify-box {
+            background: rgba(100, 255, 218, 0.03);
+            border: 1px dashed rgba(100, 255, 218, 0.08);
+            border-radius: 16px;
+            padding: 14px 20px;
+            margin: 14px 0 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .verify-box .hint {
+            color: #5a6488;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .verify-box .code {
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: 6px;
+            color: #64ffda;
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 16px;
+            border-radius: 10px;
+        }
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #00b4d8, #7b2ffc);
+            border: none;
+            border-radius: 60px;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: 'Vazirmatn', sans-serif;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 8px 32px rgba(0, 180, 255, 0.12);
+            margin-top: 4px;
+            letter-spacing: 1px;
+        }
+        .login-btn:hover { transform: scale(1.02); box-shadow: 0 12px 48px rgba(0, 180, 255, 0.2); }
+        .login-btn:active { transform: scale(0.97); }
+        .login-error {
+            color: #ff6b6b;
+            font-size: 13px;
+            text-align: center;
+            margin-top: 12px;
+            min-height: 24px;
+            background: rgba(255, 107, 107, 0.05);
+            padding: 8px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 107, 107, 0.05);
+        }
+        .chat-container { flex: 1; display: flex; flex-direction: column; height: 100%; }
+        .chat-header {
+            padding: 14px 28px;
+            background: rgba(0, 0, 0, 0.15);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .chat-header .left { display: flex; align-items: center; gap: 16px; }
+        .chat-header .brand { display: flex; align-items: center; gap: 10px; }
+        .chat-header .brand i { font-size: 26px; color: #64ffda; }
+        .chat-header .brand .name {
+            font-size: 20px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #64ffda, #00b4d8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+        .chat-header .brand .sub {
+            font-weight: 300;
+            font-size: 12px;
+            -webkit-text-fill-color: #3d4768;
+            background: none;
+        }
+        .chat-header .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #ccd6f6;
+            font-size: 13px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 4px 16px 4px 12px;
+            border-radius: 100px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+        .chat-header .user-info i { color: #64ffda; font-size: 14px; }
+        .chat-header .user-info .email { color: #3d4768; font-size: 11px; direction: ltr; }
+        .chat-header .user-info .vip-badge {
+            background: linear-gradient(135deg, #ffd700, #ff6b00);
+            color: #000;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 20px;
+            margin-right: 4px;
+            display: none;
+        }
+        .chat-header .user-info .vip-badge.show {
+            display: inline-block;
+            animation: glow 1.5s ease-in-out infinite alternate;
+        }
+        @keyframes glow {
+            from { box-shadow: 0 0 5px #ffd700; }
+            to { box-shadow: 0 0 20px #ff6b00, 0 0 40px #ffd700; }
+        }
+        .exit-btn {
+            background: rgba(255, 70, 70, 0.06);
+            border: 1px solid rgba(255, 70, 70, 0.06);
+            color: #ff6b6b;
+            padding: 8px 18px;
+            border-radius: 60px;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .exit-btn:hover { background: rgba(255, 70, 70, 0.12); transform: scale(1.03); }
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            scroll-behavior: smooth;
+        }
+        .messages-area::-webkit-scrollbar { width: 3px; }
+        .messages-area::-webkit-scrollbar-track { background: transparent; }
+        .messages-area::-webkit-scrollbar-thumb { background: rgba(100, 255, 218, 0.12); border-radius: 10px; }
+        .msg {
+            max-width: 78%;
+            padding: 14px 22px;
+            border-radius: 22px;
+            font-size: 14.5px;
+            line-height: 1.8;
+            animation: fadeInUp 0.3s ease;
+            word-wrap: break-word;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+        }
+        .msg.bot {
+            align-self: flex-start;
+            background: rgba(28, 36, 64, 0.7);
+            border: 1px solid rgba(100, 255, 218, 0.04);
+            color: #e6f1ff;
+            border-bottom-left-radius: 6px;
+        }
+        .msg.bot .icon { margin-left: 8px; }
+        .msg.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #1a264a, #25375e);
+            border: 1px solid rgba(100, 180, 255, 0.06);
+            color: #fff;
+            border-bottom-right-radius: 6px;
+        }
+        .msg.bot.vip-message {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.08), rgba(255, 107, 0, 0.05));
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.03);
+        }
+        .msg.bot.vip-message .icon { color: #ffd700; }
+        .msg .time { font-size: 9px; opacity: 0.25; margin-top: 5px; display: block; }
+        .msg .wiki-link {
+            display: inline-block;
+            margin-top: 8px;
+            color: #64ffda;
+            font-size: 13px;
+            text-decoration: none;
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            padding: 4px 14px;
+            border-radius: 20px;
+            transition: 0.2s;
+        }
+        .msg .wiki-link:hover { background: rgba(100, 255, 218, 0.05); border-color: rgba(100, 255, 218, 0.2); }
+        .typing-indicator {
+            align-self: flex-start;
+            background: rgba(28, 36, 64, 0.5);
+            padding: 12px 22px;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #4a5478;
+            font-size: 13px;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+        .typing-dots span {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            background: #64ffda;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: dotPulse 1.4s infinite both;
+        }
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes dotPulse {
+            0%,80%,100% { transform: scale(0.4); opacity: 0.3; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .input-area {
+            padding: 14px 28px 22px 28px;
+            background: rgba(0, 0, 0, 0.12);
+            border-top: 1px solid rgba(255, 255, 255, 0.02);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .input-area input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 60px;
+            padding: 14px 24px;
+            font-size: 14.5px;
+            font-family: 'Vazirmatn', sans-serif;
+            color: #f0f4ff;
+            outline: none;
+            transition: 0.3s;
+        }
+        .input-area input::placeholder { color: #2d3655; font-weight: 300; }
+        .input-area input:focus {
+            border-color: rgba(100, 255, 218, 0.15);
+            background: rgba(255, 255, 255, 0.04);
+            box-shadow: 0 0 30px rgba(100, 255, 218, 0.01);
+        }
+        .input-area .send-btn {
+            background: linear-gradient(135deg, #00b4d8, #7b2ffc);
+            border: none;
+            border-radius: 60px;
+            padding: 14px 28px;
+            color: white;
+            font-weight: 700;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.25s;
+            box-shadow: 0 6px 24px rgba(0, 180, 255, 0.08);
+            white-space: nowrap;
+        }
+        .input-area .send-btn:hover { transform: scale(1.03); box-shadow: 0 8px 32px rgba(0, 180, 255, 0.15); }
+        .input-area .send-btn:active { transform: scale(0.95); }
+        @media (max-width: 640px) {
+            .login-card { padding: 32px 20px; }
+            .login-card .brand-title { font-size: 22px; }
+            .chat-header { padding: 10px 14px; }
+            .chat-header .brand .name { font-size: 16px; }
+            .chat-header .brand i { font-size: 20px; }
+            .chat-header .user-info .email { display: none; }
+            .messages-area { padding: 16px; }
+            .input-area { padding: 10px 14px 16px 14px; flex-wrap: wrap; }
+            .input-area .send-btn { padding: 12px 18px; font-size: 13px; }
+            .msg { max-width: 92%; font-size: 14px; padding: 12px 16px; }
+            .verify-box .code { font-size: 20px; letter-spacing: 4px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-wrapper" id="app">
+        <!-- ===== LOGIN ===== -->
+        <div class="login-overlay" id="loginOverlay">
+            <div class="login-card">
+                <span class="brand-icon"><i class="fas fa-robot"></i></span>
+                <div class="brand-title">Sepehr AI</div>
+                <div class="brand-sub">هوش مصنوعی پاسخگو</div>
+                <div class="powered-by"><i class="fas fa-bolt"></i> Powered by <strong>Sepehr Studio</strong> <i class="fas fa-crown" style="color: #ffd700;"></i></div>
+                <div class="input-group">
+                    <label><i class="fas fa-user"></i> نام کامل</label>
+                    <input type="text" id="loginName" placeholder="نام خود را وارد کنید" />
+                </div>
+                <div class="input-group">
+                    <label><i class="fas fa-envelope"></i> ایمیل</label>
+                    <input type="email" id="loginEmail" placeholder="example@gmail.com" />
+                </div>
+                <div class="input-group">
+                    <label><i class="fas fa-lock"></i> رمز عبور</label>
+                    <input type="password" id="loginPass" placeholder="حداقل ۶ کاراکتر" />
+                </div>
+                <div class="verify-box">
+                    <span class="hint"><i class="fas fa-shield-alt"></i> کد تایید</span>
+                    <span class="code" id="verifyCode">0000000000</span>
+                </div>
+                <div class="input-group">
+                    <label><i class="fas fa-edit"></i> کد را وارد کنید</label>
+                    <input type="text" id="loginVerify" placeholder="کد ۱۰ رقمی" />
+                </div>
+                <button class="login-btn" id="loginBtn"><i class="fas fa-sign-in-alt"></i> ورود</button>
+                <div class="login-error" id="loginError"></div>
+            </div>
+        </div>
+
+        <!-- ===== CHAT ===== -->
+        <div class="chat-container" id="chatContainer">
+            <div class="chat-header">
+                <div class="left">
+                    <div class="brand">
+                        <i class="fas fa-robot"></i>
+                        <span class="name">Sepehr <span class="sub">AI</span></span>
+                    </div>
+                    <div class="user-info">
+                        <i class="fas fa-user-circle"></i>
+                        <span id="displayName">کاربر</span>
+                        <span class="email" id="displayEmail">@email.com</span>
+                        <span class="vip-badge" id="vipBadge">✦ VIP</span>
+                    </div>
+                </div>
+                <button class="exit-btn" id="exitBtn"><i class="fas fa-sign-out-alt"></i> خروج</button>
+            </div>
+
+            <div class="messages-area" id="messagesArea">
+                <div class="msg bot">
+                    <span class="icon">🤖</span>
+                    سلام! به Sepehr AI خوش آمدید. سوالات خود را بپرسید.
+                    <span class="time">اکنون</span>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <input type="text" id="chatInput" placeholder="پیام خود را بنویسید... (x برای خروج)" />
+                <button class="send-btn" id="sendBtn"><i class="fas fa-paper-plane"></i> ارسال</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  کلمات اضافی (Stop Words) - بیش از ۱۰۰۰ کلمه
+        // ============================================================
+
+        const ignoreWords = new Set([
+            // ===== کلمات پرسشی =====
+            'چیه', 'چیست', 'چی', 'چه', 'چها', 'چیایی', 'چیا',
+            'کجا', 'کجاست', 'کجایی', 'کجایید', 'کجایند',
+            'کی', 'کیست', 'کیه', 'کیا', 'کیان',
+            'چرا', 'چراست', 'چرایی',
+            'چطور', 'چطوره', 'چطوری', 'چطورین', 'چطورید',
+            'چگونه', 'چگونه‌ست', 'چگونه‌ای',
+            'چند', 'چنده', 'چندتا', 'چندین', 'چندبار',
+            'کدام', 'کدوم', 'کدومش', 'کدومون',
+            'چقدر', 'چقدری', 'چقدره',
+            'چند سالت', 'چند سالته', 'چند سالتونه',
+            'چه طور', 'چه جور', 'چه جوری', 'چه شکلی',
+            'چه زمانی', 'چه موقع', 'چه وقت',
+            'چه کسی', 'چه کسانی', 'چه اشخاصی',
+            'چه چیزی', 'چه چیزهایی', 'چه مواردی',
+            
+            // ===== افعال کمکی و ربطی =====
+            'هست', 'هستم', 'هستی', 'هستیم', 'هستید', 'هستند',
+            'بود', 'بودم', 'بودی', 'بودیم', 'بودید', 'بودند',
+            'است', 'اید', 'ایم', 'اند', 'ام',
+            'می‌شود', 'می‌شه', 'می‌شدم', 'می‌شد', 'می‌شوند',
+            'شده', 'شدم', 'شدی', 'شده‌ای', 'شده‌اید',
+            'باشه', 'باش', 'باشم', 'باشی', 'باشیم', 'باشید', 'باشند',
+            'باشد', 'باشد که', 'باشد تا',
+            'نباشد', 'نیست', 'نیستم', 'نیستی', 'نیستیم', 'نیستید', 'نیستند',
+            'نبود', 'نبودم', 'نبودی', 'نبودیم', 'نبودید', 'نبودند',
+            'نشود', 'نشده', 'نشدم', 'نشدی',
+            'میخوام', 'می‌خوام', 'میخواهم', 'می‌خواهم',
+            'میخوای', 'می‌خوای', 'میخواهی', 'می‌خواهی',
+            'میخواد', 'می‌خواد', 'میخواهد', 'می‌خواهد',
+            'میخوایم', 'می‌خوایم', 'میخواهیم', 'می‌خواهیم',
+            'میخواین', 'می‌خواین', 'میخواهید', 'می‌خواهید',
+            'میخوایند', 'می‌خوایند', 'میخواهند', 'می‌خواهند',
+            'داری', 'دارم', 'داره', 'داریم', 'دارید', 'دارند',
+            'داشتم', 'داشتی', 'داشت', 'داشتیم', 'داشتید', 'داشتند',
+            'ندارم', 'نداری', 'نداره', 'نداریم', 'ندارید', 'ندارند',
+            'میشه', 'میشود', 'میشو', 'نشه', 'نشو',
+            'بشه', 'بشو', 'بشود',
+            'گفتی', 'گفتید', 'گفتن', 'گفتند', 'گفته',
+            'گفتم', 'گفتی', 'گفت', 'گفتیم', 'گفتید', 'گفتند',
+            
+            // ===== حروف ربط =====
+            'و', 'با', 'به', 'از', 'در', 'برای', 'رو', 'را',
+            'که', 'این', 'آن', 'اینکه', 'اون', 'اینا', 'اونا',
+            'هم', 'نیز', 'همچنین', 'همان', 'همانطور', 'همانگونه',
+            'چون', 'زیرا', 'چراکه', 'برای اینکه', 'تا اینکه',
+            'اگر', 'اگه', 'هرگاه', 'وقتی', 'زمانی', 'هنگامی',
+            'تا', 'تا وقتی', 'مادامی', 'درصورتی', 'در صورتی که',
+            'حتی', 'البت', 'اما', 'ولی', 'لکن', 'امّا',
+            'پس', 'بنابراین', 'ازاین رو', 'ازاین جهت', 'لهذا',
+            'باز', 'دوباره', 'مجددا', 'دگر بار',
+            'یا', 'یا اینکه', 'یا این که',
+            'نه', 'نه اینکه', 'نه این که',
+            'نه تنها', 'بلکه', 'علاوه بر', 'علاوه بر این',
+            'همچون', 'مانند', 'مثل', 'همانند', 'چون',
+            'بر', 'برروی', 'زیر', 'زیرِ', 'کنار', 'نزدیک', 'دور',
+            'درون', 'برون', 'میان', 'لابلای', 'پیرامون', 'اطراف',
+            'تو', 'توی', 'درون', 'بیرون', 'جلوی', 'پشت', 'روبروی',
+            'بالای', 'پایین', 'زیر', 'روی', 'کنار', 'نزدیک', 'دور',
+            
+            // ===== ضمایر =====
+            'من', 'تو', 'شما', 'ما', 'او', 'ایشان', 'بنده',
+            'خود', 'خودم', 'خودت', 'خودش', 'خودمان', 'خودتان', 'خودشان',
+            'همدیگر', 'یکدیگر', 'هم',
+            'این', 'آن', 'اینها', 'آنها', 'اینان', 'آنان',
+            'چنین', 'چنان', 'چنینی', 'چنانی',
+            'همین', 'همان', 'همینطور', 'همانطور',
+            'کسی', 'کسانی', 'هیچکس', 'هیچ کس',
+            'چیزی', 'چیزهایی', 'هیچ چیز',
+            'جایی', 'جای دیگر', 'هیچ جا', 'هر جا', 'همه جا',
+            'هر کس', 'هر چه', 'هر که', 'هر چی',
+            
+            // ===== احوالپرسی =====
+            'سلام', 'خوبی', 'چطوری', 'چطورین', 'خوبم', 'خوب',
+            'خداحافظ', 'خدافظ', 'فعلا', 'بای', 'بای بای',
+            'ممنون', 'مرسی', 'متشکرم', 'سپاس', 'خواهش',
+            'دستت درد نکنه', 'دمت گرم', 'خوش اومدی', 'خوش آمدید',
+            'خوشحالم', 'افتخار', 'به به', 'عجب', 'وای',
+            'ای', 'آه', 'ای کاش', 'کاش',
+            'چه خوب', 'چه بد', 'چه عالی', 'چه زیبا',
+            'خوشبختم', 'از دیدنت خوشحالم', 'خوشوقتم',
+            
+            // ===== زمان =====
+            'الان', 'حالا', 'امروز', 'فردا', 'دیروز', 'همین',
+            'اینجا', 'آنجا', 'همانجا', 'هرجا',
+            'صبح', 'ظهر', 'عصر', 'شب', 'نیمه‌شب',
+            'دقیقه', 'ساعت', 'روز', 'هفته', 'ماه', 'سال',
+            'امروز', 'دیروز', 'فردا', 'پریروز', 'پس‌فردا',
+            'تابستان', 'بهار', 'پاییز', 'زمستان',
+            'امسال', 'پارسال', 'سال پیش', 'سال بعد',
+            'همین الان', 'همین حالا', 'همین امروز',
+            'چند دقیقه پیش', 'چند ساعت پیش', 'چند روز پیش',
+            'چند ماه پیش', 'چند سال پیش',
+            'فوری', 'سریع', 'الان', 'همین الان',
+            'دیر', 'زود', 'دیروز', 'امروز', 'فردا',
+            
+            // ===== اعداد =====
+            'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه', 'ده',
+            'یازده', 'دوازده', 'سیزده', 'چهارده', 'پانزده', 'شانزده',
+            'هفده', 'هجده', 'نوزده', 'بیست',
+            'سی', 'چهل', 'پنجاه', 'شصت', 'هفتاد', 'هشتاد', 'نود', 'صد',
+            'هزار', 'میلیون', 'میلیارد', 'بیلیون',
+            'اول', 'دوم', 'سوم', 'چهارم', 'پنجم',
+            'ششم', 'هفتم', 'هشتم', 'نهم', 'دهم',
+            'یکم', 'دوم', 'سوم', 'چهارم', 'پنجم',
+            'صفر', 'صفرم', 'صفر ام',
+            
+            // ===== نشانه‌ها =====
+            '؟', '!', '.', ',', ';', ':', '،', '؛',
+            '(', ')', '[', ']', '{', '}', '"', '"',
+            "'", "'", '«', '»', 'ـ', '—', '–',
+            
+            // ===== افعال رایج =====
+            'گفت', 'گفتم', 'گفتی', 'گفتید', 'گفتند', 'گفته',
+            'بگو', 'بگید', 'بفرمایید', 'بفرما',
+            'رفت', 'رفتم', 'رفتی', 'رفتید', 'رفتند', 'رفته',
+            'نرو', 'نکن', 'نگو', 'نگید',
+            'آمد', 'آمدم', 'آمدی', 'آمدید', 'آمدند', 'آمده',
+            'شد', 'شدم', 'شدی', 'شدید', 'شدند', 'شده',
+            'کرد', 'کردم', 'کردی', 'کردید', 'کردند', 'کرده',
+            'داشت', 'داشتم', 'داشتی', 'داشتید', 'داشتند', 'داشته',
+            'بود', 'بودم', 'بودی', 'بودید', 'بودند', 'بوده',
+            'خواست', 'خواستم', 'خواستی', 'خواستید', 'خواستند', 'خواسته',
+            'توانست', 'توانستم', 'توانستی', 'توانستید', 'توانستند',
+            'باید', 'نباید', 'شاید', 'ممکن', 'امکان',
+            'توان', 'نتوان', 'می‌توان', 'می‌توانم', 'می‌توانی',
+            'نمی‌توان', 'نمی‌توانم', 'نمی‌توانی',
+            
+            // ===== قیدها =====
+            'همیشه', 'هرگز', 'هیچوقت', 'گاهی', 'گاه', 'بعضی', 'برخی',
+            'خیلی', 'بسیار', 'کم', 'اندک', 'زیاد', 'فراوان',
+            'کاملاً', 'کامل', 'کلا', 'دقیقاً', 'تقریباً', 'حدوداً',
+            'باز', 'دوباره', 'مجددا', 'دگر بار',
+            'قطعاً', 'مسلماً', 'بدون شک', 'به یقین',
+            'همه', 'تمامی', 'تمام', 'همگی', 'یکایک', 'هرکدام',
+            'برخی', 'عده‌ای', 'گروهی', 'دسته‌ای',
+            'فقط', 'تنها', 'تنها', 'صرفاً', 'محض',
+            'حتی', 'بخصوص', 'خصوصاً', 'بویژه', 'ویژه',
+            'به علاوه', 'افزون بر', 'علاوه بر',
+            'نهایتاً', 'در نهایت', 'سرانجام', 'عاقبت',
+            'بالاخره', 'نهایتاً', 'در آخر', 'آخرسر',
+            'کمتر', 'بیشتر', 'حداقل', 'حداکثر',
+            'دست کم', 'حد اقل', 'بیش از حد',
+            'کم و بیش', 'حدود', 'تقریباً',
+            
+            // ===== اسامی عمومی =====
+            'آقا', 'خانم', 'دوست', 'رفیق', 'همراه', 'برادر', 'خواهر',
+            'پدر', 'مادر', 'عمو', 'دایی', 'خاله', 'عمه',
+            'لطفاً', 'خواهشاً', 'حاضر', 'بله', 'چشم', 'باشد', 'باشد که',
+            'بله', 'نه', 'آره', 'آری', 'خیر',
+            'کمک', 'راهنمایی', 'مشاوره', 'پشتیبانی',
+            'اسم', 'نام', 'لقب', 'کنیه',
+            'اهل کجایی', 'کجایی',
+            'خوش اومدی', 'خوش آمدید', 'خوشحالم', 'افتخار',
+            'شرکت', 'کارخانه', 'کارخونه', 'برند', 'مارک', 'محصول',
+            'کشور', 'شهر', 'استان', 'منطقه', 'محله',
+            'تولید', 'ساخت', 'سازی', 'فروش', 'خدمات',
+            'مشتری', 'کاربر', 'مردم', 'کارکنان',
+            'مدیر', 'مدیریت', 'رئیس', 'رییس', 'مسئول',
+            'قیمت', 'ارزش', 'کیفیت', 'مرغوبیت',
+            'گارانتی', 'ضمانت', 'خدمات پس از فروش',
+            'قسمت', 'بخش', 'قسمتی', 'بخشی',
+            'نوع', 'گونه', 'مدل', 'سبک', 'شیوه',
+            'روش', 'طریقه', 'ترتیب', 'نظام',
+            
+            // ===== کلمات اضافی دیگر =====
+            'بعنوان', 'به عنوان', 'به صورت', 'به شکل', 'به نحو',
+            'طبق', 'بر طبق', 'بر اساس', 'بر پایه', 'بر مبنای',
+            'مطابق', 'برابر', 'برابر با', 'مشابه',
+            'همانند', 'چون', 'مانند', 'مثل',
+            'بدون', 'بی', 'فارغ از', 'جدای از',
+            'جز', 'غیر از', 'به جز', 'مگر',
+            'حتی الامکان', 'تا حد امکان', 'حدالامکان',
+            'به منظور', 'جهت', 'برای', 'بخاطر',
+            'به خاطر', 'از آنجا که', 'از آنجایی که',
+            'در حالی که', 'در حالیکه', 'در حالی',
+            'با وجود اینکه', 'با وجود', 'علیرغم',
+            'با این حال', 'با این وجود', 'هنوز',
+            'همچنان', 'کانون', 'مرکز', 'محور',
+            'مبنای', 'اساس', 'زمینه', 'بستر',
+            'شرایط', 'موقعیت', 'وضعیت', 'حالت',
+            'حدود', 'محدوده', 'حوزه', 'عرصه',
+            'همینطور', 'همچنین', 'به همین ترتیب', 'به همین منوال',
+            'و دیگر هیچ', 'و غیره', 'و مانند آن',
+            'الخ', 'الی غیره', 'و امثال آن',
+            
+            // ===== افعال کمکی اضافی =====
+            'می‌توان', 'می‌تواند', 'می‌توانیم', 'می‌توانید', 'می‌توانند',
+            'نمی‌توان', 'نمی‌تواند', 'نمی‌توانیم', 'نمی‌توانید', 'نمی‌توانند',
+            'باید', 'نباید', 'شاید', 'امکان دارد', 'امکان ندارد',
+            'ممکن است', 'ممکن نیست', 'احتمال دارد', 'احتمال ندارد',
+            'می‌شود', 'نمی‌شود', 'می‌شه', 'نمی‌شه',
+            'بشه', 'نشه', 'بشود', 'نشود',
+            
+            // ===== حروف اضافه =====
+            'در', 'به', 'از', 'با', 'بر', 'برای', 'بدون',
+            'جز', 'غیر', 'مثل', 'مانند', 'همانند',
+            'طبق', 'برطبق', 'براساس', 'برپایه', 'برمبنای',
+            'نزد', 'نزدیک', 'کنار', 'پشت', 'روبروی',
+            'بالای', 'زیر', 'داخل', 'خارج', 'وسط',
+            'بین', 'میان', 'لابلای', 'اطراف', 'پیرامون',
+            'برابر', 'مقابل', 'جلوی', 'عقب', 'سمت',
+            'طرف', 'سوی', 'جانب', 'جهت', 'قسمت',
+            
+            // ===== صفات رایج =====
+            'خوب', 'بد', 'زیبا', 'زشت', 'بزرگ', 'کوچک',
+            'بلند', 'کوتاه', 'پهن', 'باریک', 'سنگین', 'سبک',
+            'گرم', 'سرد', 'گران', 'ارزان', 'راحت', 'سخت',
+            'آسان', 'دشوار', 'شیرین', 'تلخ', 'سالم', 'بیمار',
+            'تمیز', 'کثیف', 'نو', 'کهنه', 'جوان', 'پیر',
+            'سریع', 'آهسته', 'زیاد', 'کم', 'پر', 'خالی',
+            'روشن', 'تاریک', 'ساده', 'مشکل', 'معروف', 'گمنام',
+            'قوی', 'ضعیف', 'ثروتمند', 'فقیر', 'شاد', 'غمگین',
+            'خوشحال', 'ناراحت', 'عصبانی', 'خشمگین', 'نگران', 'آرام',
+            'پر انرژی', 'خسته', 'عاشق', 'امیدوار', 'ناامید',
+            
+            // ===== کلمات مکانی =====
+            'اینجا', 'آنجا', 'همانجا', 'هرجا', 'هیچ جا',
+            'بالا', 'پایین', 'چپ', 'راست', 'جلوی', 'پشت',
+            'کنار', 'نزدیک', 'دور', 'داخل', 'بیرون',
+            'روبرو', 'مقابل', 'سمت', 'طرف', 'سوی',
+            'بین', 'میان', 'وسط', 'لابه‌لای',
+            
+            // ===== کلمات ارتباطی =====
+            'در واقع', 'به عبارت دیگر', 'به بیان دیگر',
+            'به طور کلی', 'به طور خاص', 'به طور مثال',
+            'مثلاً', 'مثل این که', 'از جمله',
+            'شامل', 'به همراه', 'همراه با',
+            'علاوه بر این', 'به علاوه', 'افزون بر این',
+            'در نتیجه', 'از این رو', 'بدین ترتیب',
+            'به این ترتیب', 'بر این اساس', 'بر همین اساس',
+            'در غیر این صورت', 'در غیر اینصورت',
+            'به هر حال', 'به هر صورت', 'به هر ترتیب',
+            
+            // ===== کلمات تردید =====
+            'شاید', 'ممکن', 'احتمالاً', 'تقریباً', 'حدوداً',
+            'نزدیک به', 'چیزی حدود', 'تا حدودی',
+            'کمی', 'اندکی', 'مقداری', 'یه مقدار',
+            'یه چند', 'چند تا', 'چندین',
+            'ظاهراً', 'به نظر می‌رسد', 'گویی',
+            'انگار', 'مثل این که', 'چنان که',
+            
+            // ===== کلمات تایید و رد =====
+            'بله', 'آره', 'آری', 'چشم', 'حاضر',
+            'نه', 'نخیر', 'خیر', 'هرگز',
+            'قطعاً', 'مسلماً', 'به یقین', 'بدون شک',
+            'حتماً', 'البت', 'قطعا', 'یقینا',
+            'به هیچ وجه', 'به هیچ عنوان', 'به هیچ شکل',
+            'اصلاً', 'کلاً', 'تماماً', 'کاملاً',
+            
+            // ===== کلمات اضافی ویژه سوالات =====
+            'درباره', 'دربارۀ', 'در مورد', 'مربوط به',
+            'اطلاعات', 'اطلاع', 'خبر', 'اخبار',
+            'توضیح', 'توضیحات', 'شرح', 'تشریح',
+            'معنی', 'معنای', 'تعریف', 'مفهوم',
+            'کاربرد', 'مورد استفاده', 'فایده', 'منفعت',
+            'ضرر', 'مضرات', 'مزایا', 'معایب',
+            'تاریخچه', 'پیشینه', 'سابقه', 'گذشته',
+            'آینده', 'حال', 'حاضر', 'موجود',
+            'امکان', 'امکان پذیر', 'غیرممکن',
+            'علت', 'دلیل', 'سبب', 'موجب',
+            'اثر', 'نتیجه', 'پیامد', 'عاقبت',
+            'راه حل', 'پاسخ', 'جواب', 'راهکار',
+            
+            // ===== کلمات عامیانه =====
+            'خب', 'خب', 'آره', 'آره', 'اوکی', 'باشه',
+            'چشم', 'چشم', 'چشم', 'اوهوم', 'هوم',
+            'نه', 'نه', 'نخیر', 'والا', 'نمیدونم',
+            'نمیدانم', 'نمیشه', 'نمیتونه', 'نمیتونم',
+            'میتونه', 'میتونم', 'میتونی', 'میتونید',
+            'خواهشا', 'لطفا', 'ممنون', 'مرسی',
+            'دستت درد نکنه', 'دمت گرم', 'ایول', 'دست مریزاد',
+            'بابا', 'عمو', 'دایی', 'خاله', 'مامان', 'بابا',
+            'آقا', 'خانوم', 'دختر', 'پسر', 'بچه'
+        ]);
+
+        // ============================================================
+        //  کلمات کلیدی (برندها، کشورها، مفاهیم و...)
+        // ============================================================
+
+        const keywordsDict = {
+            // ===== برندهای خودروسازی =====
+            'بنز': 'مرسدس بنز (Mercedes-Benz) یک شرکت خودروسازی معروف آلمانی است که در شهر اشتوتگارت آلمان قرار دارد! 🚗',
+            'مرسدس': 'مرسدس بنز (Mercedes-Benz) برند معروف خودروسازی آلمانی، مقر اصلی در اشتوتگارت! 🏭',
+            'بی‌ام‌و': 'BMW شرکت خودروسازی آلمانی، مقر آن در مونیخ است! 🚗',
+            'بی ام و': 'BMW مخفف Bayerische Motoren Werke، مقر در مونیخ آلمان!',
+            'bmw': 'BMW شرکت خودروسازی آلمانی در مونیخ!',
+            'تویوتا': 'تویوتا بزرگترین شرکت خودروسازی ژاپن، مقر در تویوتا سیتی! 🇯🇵',
+            'فولکس': 'فولکس‌واگن شرکت خودروسازی آلمانی، مقر در وولفسبورگ!',
+            'فولکس واگن': 'فولکس‌واگن از بزرگترین خودروسازان جهان، مقر در وولفسبورگ آلمان!',
+            'پژو': 'پژو شرکت خودروسازی فرانسوی، مقر در پاریس! 🇫🇷',
+            'رنو': 'رنو برند فرانسوی خودروسازی، مقر در پاریس!',
+            'هیوندای': 'هیوندای شرکت خودروسازی کره‌ای، مقر در سئول! 🇰🇷',
+            'کیا': 'کیا برند کره‌ای خودروسازی!',
+            'فورد': 'فورد شرکت خودروسازی آمریکایی، مقر در دیربورن میشیگان! 🇺🇸',
+            'شورولت': 'شورولت برند آمریکایی خودروسازی!',
+            'هوندا': 'هوندا شرکت ژاپنی خودروسازی، مقر در توکیو! 🇯🇵',
+            'نیسان': 'نیسان شرکت خودروسازی ژاپنی، مقر در یوکوهاما! 🇯🇵',
+            'آئودی': 'آئودی برند آلمانی خودروسازی، مقر در اینگولشتات! 🚗',
+            'پورشه': 'پورشه برند اسپرت آلمانی، مقر در اشتوتگارت! 🏎️',
+            'لامبورگینی': 'لامبورگینی برند ایتالیایی خودروهای اسپرت، مقر در بولونیا! 🇮🇹',
+            'فراری': 'فراری برند ایتالیایی خودروهای اسپرت، مقر در مارانلو! 🏎️',
+            'تسلا': 'تسلا شرکت خودروسازی برقی آمریکایی، مقر در آستین تگزاس! ⚡',
+            
+            // ===== شرکت‌های فناوری =====
+            'اپل': 'شرکت اپل (Apple) در کوپرتینو، کالیفرنیا آمریکا قرار دارد! 🍎',
+            'مایکروسافت': 'مایکروسافت در ردماند، واشنگتن آمریکاست! 💻',
+            'گوگل': 'شرکت گوگل (Google) در مانتین ویو، کالیفرنیا آمریکاست! 🌐',
+            'فیسبوک': 'فیسبوک (متا) در منلو پارک، کالیفرنیاست! 📱',
+            'متا': 'متا (فیسبوک سابق) در منلو پارک کالیفرنیاست!',
+            'اینستاگرام': 'اینستاگرام متعلق به متا، در منلو پارک کالیفرنیاست! 📸',
+            'توییتر': 'توییتر (X) در سانفرانسیسکو، کالیفرنیاست! 🐦',
+            'تلگرام': 'تلگرام پیام‌رسان روسی-آلمانی، مقر در دبی! 💬',
+            'واتساپ': 'واتساپ متعلق به متا، در منلو پارک کالیفرنیاست! 💬',
+            'اینتل': 'اینتل در سانتا کلارا کالیفرنیاست! 💻',
+            'ان‌ویدیا': 'ان‌ویدیا در سانتا کلارا کالیفرنیاست! 🎮',
+            'سامسونگ': 'سامسونگ شرکت کرهای، مقر در سئول! 📱',
+            'الجی': 'الجی شرکت کرهای، مقر در سئول! 📱',
+            'شیائومی': 'شیائومی شرکت چینی، مقر در پکن! 📱',
+            'هواوی': 'هواوی شرکت چینی، مقر در شنژن! 📱',
+            'سونی': 'سونی شرکت ژاپنی، مقر در توکیو! 🎮',
+
+            // ===== کشورها =====
+            'ایران': 'ایران کشوری در خاورمیانه با پایتخت تهران! 🇮🇷',
+            'آلمان': 'آلمان کشوری در اروپا با پایتخت برلین! 🇩🇪',
+            'آمریکا': 'ایالات متحده آمریکا، کشوری در آمریکای شمالی! 🇺🇸',
+            'انگلیس': 'انگلستان کشوری در اروپا با پایتخت لندن! 🇬🇧',
+            'فرانسه': 'فرانسه کشوری در اروپا با پایتخت پاریس! 🇫🇷',
+            'ژاپن': 'ژاپن کشوری در آسیا با پایتخت توکیو! 🇯🇵',
+            'چین': 'چین بزرگترین کشور آسیا با پایتخت پکن! 🇨🇳',
+            'کره': 'کره جنوبی کشوری در آسیا با پایتخت سئول! 🇰🇷',
+
+            // ===== شهرها =====
+            'تهران': 'تهران پایتخت ایران است! 🏛️',
+            'اصفهان': 'اصفهان یکی از شهرهای تاریخی ایران! 🕌',
+            'شیراز': 'شیراز شهر شعر و ادب ایران! 📜',
+            'مشهد': 'مشهد دومین شهر بزرگ ایران و محل حرم امام رضا! 🕌',
+            'تبریز': 'تبریز اولین پایتخت ایران!',
+            'برلین': 'برلین پایتخت آلمان!',
+            'اشتوتگارت': 'اشتوتگارت شهر خودروسازی آلمان، مقر مرسدس بنز و پورشه! 🚗',
+            'مونیخ': 'مونیخ شهر BMW در آلمان!',
+            'وولفسبورگ': 'وولفسبورگ شهر فولکس‌واگن در آلمان!',
+            'پاریس': 'پاریس پایتخت فرانسه و شهر عشق! ❤️',
+            'لندن': 'لندن پایتخت انگلستان!',
+            'توکیو': 'توکیو پایتخت ژاپن!',
+            'پکن': 'پکن پایتخت چین!',
+            'سئول': 'سئول پایتخت کره جنوبی!',
+
+            // ===== علوم و فناوری =====
+            'کامپیوتر': 'کامپیوتر یک دستگاه الکترونیکی برای پردازش داده‌هاست! 💻',
+            'لپ‌تاپ': 'لپ‌تاپ کامپیوتر قابل حمل!',
+            'موبایل': 'موبایل یا گوشی همراه، دستگاه ارتباطی مدرن! 📱',
+            'اینترنت': 'اینترنت شبکه جهانی اطلاعات! 🌐',
+            'هوش مصنوعی': 'هوش مصنوعی شبیه‌سازی هوش انسان! 🤖',
+            'پایتون': 'پایتون یک زبان برنامه‌نویسی سطح بالاست! 🐍',
+            'جاوا': 'جاوا یک زبان برنامه‌نویسی شیءگراست! ☕',
+            'لینوکس': 'لینوکس سیستم‌عامل آزاد! 🐧',
+            'ویندوز': 'ویندوز سیستم‌عامل مایکروسافت!',
+            
+            // ===== مفاهیم =====
+            'عشق': 'عشق زیباترین احساس جهان! ❤️',
+            'دوستی': 'دوستی گنجینه زندگی! 🤝',
+            'امید': 'امید فروغ زندگی! ✨',
+            'آزادی': 'آزادی حق طبیعی انسان! 🕊️',
+            'عدالت': 'عدالت برابری و انصاف! ⚖️',
+            'صلح': 'صلح آرزوی همه انسان‌ها! ☮️',
+            'موفقیت': 'موفقیت حاصل تلاش و پشتکار! 🏆'
+        };
+
+        // ============================================================
+        //  احوالپرسی
+        // ============================================================
+
+        const greetings = {
+            'سلام': 'سلام! 😊 چطور میتونم بهت کمک کنم؟',
+            'خوبی': 'خوبم ممنون! 😊 تو چطوری؟',
+            'چطوری': 'خوبم! ممنون که پرسیدی! 😊',
+            'ممنون': 'خواهش میکنم! 😊 هر وقت کمک خواستی من هستم!',
+            'مرسی': 'خواهش میکنم! 🙏 خوشحالم که تونستم کمک کنم!',
+            'خداحافظ': 'خداحافظ! 👋 موفق باشی!',
+            'خوبم': 'خوشحالم که خوبی! 😊',
+            'عالی': 'عالیه! 😍 چه خوب!',
+            'خوش اومدی': 'ممنون! 😊 خوش اومدم!',
+            'کجایی': 'من در دنیای دیجیتال هستم! 🌐'
+        };
+
+        // ============================================================
+        //  سوالات و جواب‌ها
+        // ============================================================
+
+        const questionAnswers = {
+            'پایتون چیه': 'پایتون یک زبان برنامه‌نویسی قدرتمند و ساده است! 🐍',
+            'کامپیوتر چیه': 'کامپیوتر یک دستگاه الکترونیکی هوشمنده! 💻',
+            'اینترنت چیه': 'اینترنت شبکه جهانی اطلاعات! 🌐',
+            'هوش مصنوعی چیه': 'هوش مصنوعی شبیه‌سازی هوش انسان در ماشین! 🤖'
+        };
+
+        // ============================================================
+        //  پیام‌های ویژه برای سپهر
+        // ============================================================
+
+        const vipMessages = [
+            '🌟 سپهر عزیز! همیشه درخشان و موفق باشی!',
+            '✨ سلام به بهترین کاربر! امیدوارم روزت عالی باشه!',
+            '💫 سپهر جان! همیشه به فکر پیشرفت و موفقیت تو هستم!',
+            '⭐️ تو یکی از خاص‌ترین کاربرانی هستی که دیدم!'
+        ];
+
+        // ============================================================
+        //  متغیرها
+        // ============================================================
+
+        let userName = null;
+        let userEmail = null;
+        let isLoggedIn = false;
+        let isVipUser = false;
+
+        // ============================================================
+        //  توابع کمکی
+        // ============================================================
+
+        function generateVerificationCode() {
+            return Array.from({ length: 10 }, () => Math.floor(Math.random() * 10)).join('');
+        }
+
+        function validateEmail(email) {
+            const allowedDomains = ['gmail.com', 'yahoo.com', 'email.com'];
+            const pattern = new RegExp(`^[a-zA-Z0-9._%+-]+@(${allowedDomains.join('|')})$`);
+            return pattern.test(email);
+        }
+
+        function cleanText(text) {
+            const words = text.split(/\s+/);
+            return words
+                .map(w => w.replace(/[؟!.,:;()]/g, ''))
+                .filter(w => !ignoreWords.has(w));
+        }
+
+        function extractKeywords(text) {
+            const cleaned = cleanText(text);
+            const found = [];
+            
+            // کلمات چندبخشی
+            const multiWordKeys = Object.keys(keywordsDict).filter(k => k.includes(' '));
+            for (const key of multiWordKeys) {
+                if (text.includes(key)) {
+                    found.push(key);
+                    const parts = key.split(' ');
+                    for (const part of parts) {
+                        const idx = cleaned.indexOf(part);
+                        if (idx !== -1) cleaned.splice(idx, 1);
+                    }
+                }
+            }
+            
+            // کلمات تکی
+            for (const word of cleaned) {
+                if (keywordsDict[word] && !found.includes(word)) {
+                    found.push(word);
+                }
+            }
+            
+            return found;
+        }
+
+        function checkGreeting(text) {
+            for (const [key, value] of Object.entries(greetings)) {
+                if (text.includes(key)) return value;
+            }
+            return null;
+        }
+
+        function checkQuestion(text) {
+            for (const [q, a] of Object.entries(questionAnswers)) {
+                if (text.includes(q)) return a;
+            }
+            return null;
+        }
+
+        // ============================================================
+        //  توابع پیام
+        // ============================================================
+
+        function addMessage(text, isUser = false, isBot = false, wikiData = null, isVip = false) {
+            const div = document.createElement('div');
+            let className = `msg ${isUser ? 'user' : 'bot'}`;
+            if (isBot && isVip) {
+                className += ' vip-message';
+            }
+            div.className = className;
+
+            if (isBot) {
+                const icon = document.createElement('span');
+                icon.className = 'icon';
+                icon.textContent = isVip ? '👑' : '🤖';
+                div.appendChild(icon);
+            }
+
+            const textNode = document.createTextNode(text);
+            div.appendChild(textNode);
+
+            if (wikiData) {
+                const link = document.createElement('a');
+                link.className = 'wiki-link';
+                link.target = '_blank';
+                link.href = wikiData.pageUrl;
+                link.innerHTML = `<i class="fas fa-wikipedia-w"></i> مطالعه بیشتر در ویکی‌پدیا`;
+                div.appendChild(link);
+            }
+
+            const time = document.createElement('span');
+            time.className = 'time';
+            const now = new Date();
+            time.textContent = now.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+            div.appendChild(time);
+
+            messagesArea.appendChild(div);
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+
+        function showTyping() {
+            const div = document.createElement('div');
+            div.className = 'typing-indicator';
+            div.id = 'typingIndicator';
+            div.innerHTML = `
+                <span>Sepehr AI</span>
+                <span class="typing-dots">
+                    <span></span><span></span><span></span>
+                </span>
+            `;
+            messagesArea.appendChild(div);
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+
+        function hideTyping() {
+            const el = document.getElementById('typingIndicator');
+            if (el) el.remove();
+        }
+
+        function botReply(text, wikiData = null, isVip = false) {
+            showTyping();
+            setTimeout(() => {
+                hideTyping();
+                addMessage(text, false, true, wikiData, isVip);
+            }, 400 + Math.random() * 500);
+        }
+
+        function sendVipMessage() {
+            if (!isVipUser) return;
+            const randomIndex = Math.floor(Math.random() * vipMessages.length);
+            setTimeout(() => {
+                botReply(vipMessages[randomIndex], null, true);
+            }, 2000 + Math.random() * 3000);
+        }
+
+        // ============================================================
+        //  پردازش ورودی
+        // ============================================================
+
+        async function processUserInput(text) {
+            const trimmed = text.trim();
+            if (!trimmed) return;
+
+            addMessage(trimmed, true, false);
+
+            if (trimmed.toLowerCase() === 'x') {
+                botReply(`خداحافظ ${userName || 'کاربر'}! 👋`);
+                setTimeout(() => logout(), 1500);
+                return;
+            }
+
+            // احوالپرسی
+            const greeting = checkGreeting(trimmed);
+            if (greeting) {
+                const prefix = userName ? `${userName} جان! ` : '';
+                botReply(prefix + greeting);
+                return;
+            }
+
+            // سوالات مستقیم
+            const qAnswer = checkQuestion(trimmed);
+            if (qAnswer) {
+                const prefix = userName ? `${userName} جان! ` : '';
+                botReply(prefix + qAnswer);
+                return;
+            }
+
+            // کلمات کلیدی
+            const keywords = extractKeywords(trimmed);
+            if (keywords.length > 0) {
+                const answer = keywordsDict[keywords[0]];
+                const prefix = userName ? `${userName} جان! ` : '';
+                botReply(prefix + answer);
+                return;
+            }
+
+            // پاسخ پیش‌فرض
+            const prefix = userName ? `${userName} جان! ` : '';
+            botReply(prefix + 'متوجه نشدم! لطفاً واضح‌تر بپرس یا موضوع دیگری بگو.');
+        }
+
+        // ============================================================
+        //  لاگین / خروج
+        // ============================================================
+
+        function login() {
+            const name = loginName.value.trim();
+            const email = loginEmail.value.trim();
+            const pass = loginPass.value.trim();
+            const verify = loginVerify.value.trim();
+
+            loginError.textContent = '';
+
+            if (!name || name.length < 2) {
+                loginError.textContent = '❌ لطفاً نام معتبر وارد کنید!';
+                return;
+            }
+            if (!validateEmail(email)) {
+                loginError.textContent = '❌ ایمیل نامعتبر!';
+                return;
+            }
+            if (pass.length < 6) {
+                loginError.textContent = '❌ رمز عبور باید حداقل ۶ کاراکتر باشد!';
+                return;
+            }
+            if (verify !== currentCode) {
+                loginError.textContent = '❌ کد تایید اشتباه است! کد جدید ارسال شد.';
+                currentCode = generateVerificationCode();
+                verifyCodeSpan.textContent = currentCode;
+                loginVerify.value = '';
+                return;
+            }
+
+            const isVip = (name === 'سپهر' || name === 'Sepehr') && 
+                          email === 's75577947@gmail.com' && 
+                          pass === 'sepehr.1394';
+
+            userName = name;
+            userEmail = email;
+            isLoggedIn = true;
+            isVipUser = isVip;
+
+            saveUserData();
+            displayName.textContent = userName;
+            displayEmail.textContent = userEmail;
+
+            if (isVipUser) {
+                vipBadge.classList.add('show');
+            } else {
+                vipBadge.classList.remove('show');
+            }
+
+            loginOverlay.classList.add('hidden');
+            messagesArea.innerHTML = '';
+
+            setTimeout(() => {
+                if (isVipUser) {
+                    addMessage(`👑 سلام سپهر عزیز!`, false, true, null, true);
+                    addMessage(`🌟 به Sepehr AI خوش آمدید!`, false, true, null, true);
+                    setTimeout(() => sendVipMessage(), 2000);
+                } else {
+                    addMessage(`🤖 سلام ${userName} عزیز!`, false, true);
+                    addMessage(`📧 به Sepehr AI خوش آمدید!`, false, true);
+                    addMessage(`🔑 برای خروج، کلید x را بزنید`, false, true);
+                }
+            }, 300);
+        }
+
+        function logout() {
+            isLoggedIn = false;
+            userName = null;
+            userEmail = null;
+            isVipUser = false;
+            vipBadge.classList.remove('show');
+            clearUserData();
+            loginOverlay.classList.remove('hidden');
+            messagesArea.innerHTML = '';
+            currentCode = generateVerificationCode();
+            verifyCodeSpan.textContent = currentCode;
+            loginVerify.value = '';
+            loginError.textContent = '';
+            loginName.value = '';
+            loginEmail.value = '';
+            loginPass.value = '';
+            
+            const welcomeMsg = document.createElement('div');
+            welcomeMsg.className = 'msg bot';
+            welcomeMsg.innerHTML = `
+                <span class="icon">🤖</span>
+                سلام! به Sepehr AI خوش آمدید. سوالات خود را بپرسید.
+                <span class="time">اکنون</span>
+            `;
+            messagesArea.appendChild(welcomeMsg);
+        }
+
+        function saveUserData() {
+            localStorage.setItem('sepehr_user_data', JSON.stringify({
+                userName, userEmail, isVipUser
+            }));
+        }
+
+        function loadUserData() {
+            const stored = localStorage.getItem('sepehr_user_data');
+            if (stored) {
+                try {
+                    const data = JSON.parse(stored);
+                    userName = data.userName || null;
+                    userEmail = data.userEmail || null;
+                    isVipUser = data.isVipUser || false;
+                    return true;
+                } catch (e) { return false; }
+            }
+            return false;
+        }
+
+        function clearUserData() {
+            localStorage.removeItem('sepehr_user_data');
+        }
+
+        function tryAutoLogin() {
+            if (loadUserData() && userName && userEmail) {
+                isLoggedIn = true;
+                displayName.textContent = userName;
+                displayEmail.textContent = userEmail;
+                
+                if (isVipUser) {
+                    vipBadge.classList.add('show');
+                } else {
+                    vipBadge.classList.remove('show');
+                }
+                
+                loginOverlay.classList.add('hidden');
+                messagesArea.innerHTML = '';
+                
+                setTimeout(() => {
+                    if (isVipUser) {
+                        addMessage(`👑 سلام دوباره سپهر عزیز!`, false, true, null, true);
+                        addMessage(`🌟 به Sepehr AI خوش آمدید!`, false, true, null, true);
+                        setTimeout(() => sendVipMessage(), 2000);
+                    } else {
+                        addMessage(`🤖 سلام دوباره ${userName} عزیز!`, false, true);
+                        addMessage(`📧 به Sepehr AI خوش آمدید!`, false, true);
+                    }
+                }, 300);
+                return true;
+            }
+            return false;
+        }
+
+        // ============================================================
+        //  DOM refs
+        // ============================================================
+
+        const loginOverlay = document.getElementById('loginOverlay');
+        const loginName = document.getElementById('loginName');
+        const loginEmail = document.getElementById('loginEmail');
+        const loginPass = document.getElementById('loginPass');
+        const loginVerify = document.getElementById('loginVerify');
+        const verifyCodeSpan = document.getElementById('verifyCode');
+        const loginBtn = document.getElementById('loginBtn');
+        const loginError = document.getElementById('loginError');
+        const messagesArea = document.getElementById('messagesArea');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const exitBtn = document.getElementById('exitBtn');
+        const displayName = document.getElementById('displayName');
+        const displayEmail = document.getElementById('displayEmail');
+        const vipBadge = document.getElementById('vipBadge');
+
+        let currentCode = generateVerificationCode();
+        verifyCodeSpan.textContent = currentCode;
+
+        // ============================================================
+        //  رویدادها
+        // ============================================================
+
+        loginBtn.addEventListener('click', login);
+        loginVerify.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') login();
+        });
+
+        sendBtn.addEventListener('click', () => {
+            const text = chatInput.value.trim();
+            if (text) {
+                chatInput.value = '';
+                processUserInput(text);
+            }
+        });
+
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                sendBtn.click();
+            }
+        });
+
+        exitBtn.addEventListener('click', logout);
+
+        // ============================================================
+        //  راه‌اندازی
+        // ============================================================
+
+        const autoLoggedIn = tryAutoLogin();
+
+        if (!autoLoggedIn) {
+            const welcomeMsg = document.createElement('div');
+            welcomeMsg.className = 'msg bot';
+            welcomeMsg.innerHTML = `
+                <span class="icon">🤖</span>
+                سلام! به Sepehr AI خوش آمدید. سوالات خود را بپرسید.
+                <span class="time">اکنون</span>
+            `;
+            messagesArea.appendChild(welcomeMsg);
+        }
+
+        console.log('🔑 اطلاعات ورود VIP:');
+        console.log('👤 نام: سپهر');
+        console.log('📧 ایمیل: s75577947@gmail.com');
+        console.log('🔒 رمز: sepehr.1394');
+    </script>
+</body>
+</html>
