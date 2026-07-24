@@ -316,8 +316,43 @@
             padding: 4px 14px;
             border-radius: 20px;
             transition: 0.2s;
+            cursor: pointer;
         }
         .msg .wiki-link:hover { background: rgba(100, 255, 218, 0.05); border-color: rgba(100, 255, 218, 0.2); }
+        .msg .ddg-link {
+            display: inline-block;
+            margin-top: 8px;
+            color: #ff6b6b;
+            font-size: 13px;
+            text-decoration: none;
+            border: 1px solid rgba(255, 107, 107, 0.1);
+            padding: 4px 14px;
+            border-radius: 20px;
+            transition: 0.2s;
+            cursor: pointer;
+            margin-right: 8px;
+        }
+        .msg .ddg-link:hover { background: rgba(255, 107, 107, 0.05); border-color: rgba(255, 107, 107, 0.2); }
+        .msg .file-preview {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .msg .file-preview img, .msg .file-preview video {
+            max-width: 200px;
+            max-height: 150px;
+            border-radius: 8px;
+        }
+        .msg .file-preview .file-info {
+            color: #8892b0;
+            font-size: 13px;
+        }
+        .msg .file-preview .file-info i { margin-left: 6px; color: #64ffda; }
         .typing-indicator {
             align-self: flex-start;
             background: rgba(28, 36, 64, 0.5);
@@ -356,25 +391,45 @@
             display: flex;
             gap: 12px;
             align-items: center;
+            flex-wrap: wrap;
         }
-        .input-area input {
+        .input-area .input-wrapper {
             flex: 1;
+            display: flex;
+            align-items: center;
             background: rgba(255, 255, 255, 0.02);
             border: 1px solid rgba(255, 255, 255, 0.04);
             border-radius: 60px;
-            padding: 14px 24px;
-            font-size: 14.5px;
-            font-family: 'Vazirmatn', sans-serif;
-            color: #f0f4ff;
-            outline: none;
             transition: 0.3s;
+            min-width: 150px;
         }
-        .input-area input::placeholder { color: #2d3655; font-weight: 300; }
-        .input-area input:focus {
+        .input-area .input-wrapper:focus-within {
             border-color: rgba(100, 255, 218, 0.15);
             background: rgba(255, 255, 255, 0.04);
             box-shadow: 0 0 30px rgba(100, 255, 218, 0.01);
         }
+        .input-area .input-wrapper input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 14px 20px;
+            font-size: 14.5px;
+            font-family: 'Vazirmatn', sans-serif;
+            color: #f0f4ff;
+            outline: none;
+        }
+        .input-area .input-wrapper input::placeholder { color: #2d3655; font-weight: 300; }
+        .input-area .file-btn {
+            background: transparent;
+            border: none;
+            color: #5a6488;
+            padding: 12px 16px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: 0.3s;
+            border-radius: 60px;
+        }
+        .input-area .file-btn:hover { color: #64ffda; background: rgba(100,255,218,0.05); }
         .input-area .send-btn {
             background: linear-gradient(135deg, #00b4d8, #7b2ffc);
             border: none;
@@ -394,6 +449,7 @@
         }
         .input-area .send-btn:hover { transform: scale(1.03); box-shadow: 0 8px 32px rgba(0, 180, 255, 0.15); }
         .input-area .send-btn:active { transform: scale(0.95); }
+        #fileInput { display: none; }
         @media (max-width: 640px) {
             .login-card { padding: 32px 20px; }
             .login-card .brand-title { font-size: 22px; }
@@ -402,10 +458,11 @@
             .chat-header .brand i { font-size: 20px; }
             .chat-header .user-info .email { display: none; }
             .messages-area { padding: 16px; }
-            .input-area { padding: 10px 14px 16px 14px; flex-wrap: wrap; }
+            .input-area { padding: 10px 14px 16px 14px; }
             .input-area .send-btn { padding: 12px 18px; font-size: 13px; }
             .msg { max-width: 92%; font-size: 14px; padding: 12px 16px; }
             .verify-box .code { font-size: 20px; letter-spacing: 4px; }
+            .input-area .input-wrapper input { padding: 12px 14px; font-size: 13px; }
         }
     </style>
 </head>
@@ -471,8 +528,12 @@
             </div>
 
             <div class="input-area">
-                <input type="text" id="chatInput" placeholder="پیام خود را بنویسید... (x برای خروج)" />
+                <div class="input-wrapper">
+                    <input type="text" id="chatInput" placeholder="پیام خود را بنویسید... (x برای خروج)" />
+                    <button class="file-btn" id="fileBtn" title="آپلود فایل"><i class="fas fa-paperclip"></i></button>
+                </div>
                 <button class="send-btn" id="sendBtn"><i class="fas fa-paper-plane"></i> ارسال</button>
+                <input type="file" id="fileInput" multiple />
             </div>
         </div>
     </div>
@@ -483,7 +544,6 @@
         // ============================================================
 
         const ignoreWords = new Set([
-            // ===== کلمات پرسشی =====
             'چیه', 'چیست', 'چی', 'چه', 'چها', 'چیایی', 'چیا',
             'کجا', 'کجاست', 'کجایی', 'کجایید', 'کجایند',
             'کی', 'کیست', 'کیه', 'کیا', 'کیان',
@@ -498,8 +558,6 @@
             'چه زمانی', 'چه موقع', 'چه وقت',
             'چه کسی', 'چه کسانی', 'چه اشخاصی',
             'چه چیزی', 'چه چیزهایی', 'چه مواردی',
-            
-            // ===== افعال کمکی و ربطی =====
             'هست', 'هستم', 'هستی', 'هستیم', 'هستید', 'هستند',
             'بود', 'بودم', 'بودی', 'بودیم', 'بودید', 'بودند',
             'است', 'اید', 'ایم', 'اند', 'ام',
@@ -523,8 +581,6 @@
             'بشه', 'بشو', 'بشود',
             'گفتی', 'گفتید', 'گفتن', 'گفتند', 'گفته',
             'گفتم', 'گفتی', 'گفت', 'گفتیم', 'گفتید', 'گفتند',
-            
-            // ===== حروف ربط =====
             'و', 'با', 'به', 'از', 'در', 'برای', 'رو', 'را',
             'که', 'این', 'آن', 'اینکه', 'اون', 'اینا', 'اونا',
             'هم', 'نیز', 'همچنین', 'همان', 'همانطور', 'همانگونه',
@@ -542,8 +598,6 @@
             'درون', 'برون', 'میان', 'لابلای', 'پیرامون', 'اطراف',
             'تو', 'توی', 'درون', 'بیرون', 'جلوی', 'پشت', 'روبروی',
             'بالای', 'پایین', 'زیر', 'روی', 'کنار', 'نزدیک', 'دور',
-            
-            // ===== ضمایر =====
             'من', 'تو', 'شما', 'ما', 'او', 'ایشان', 'بنده',
             'خود', 'خودم', 'خودت', 'خودش', 'خودمان', 'خودتان', 'خودشان',
             'همدیگر', 'یکدیگر', 'هم',
@@ -554,8 +608,6 @@
             'چیزی', 'چیزهایی', 'هیچ چیز',
             'جایی', 'جای دیگر', 'هیچ جا', 'هر جا', 'همه جا',
             'هر کس', 'هر چه', 'هر که', 'هر چی',
-            
-            // ===== احوالپرسی =====
             'سلام', 'خوبی', 'چطوری', 'چطورین', 'خوبم', 'خوب',
             'خداحافظ', 'خدافظ', 'فعلا', 'بای', 'بای بای',
             'ممنون', 'مرسی', 'متشکرم', 'سپاس', 'خواهش',
@@ -564,8 +616,6 @@
             'ای', 'آه', 'ای کاش', 'کاش',
             'چه خوب', 'چه بد', 'چه عالی', 'چه زیبا',
             'خوشبختم', 'از دیدنت خوشحالم', 'خوشوقتم',
-            
-            // ===== زمان =====
             'الان', 'حالا', 'امروز', 'فردا', 'دیروز', 'همین',
             'اینجا', 'آنجا', 'همانجا', 'هرجا',
             'صبح', 'ظهر', 'عصر', 'شب', 'نیمه‌شب',
@@ -578,8 +628,6 @@
             'چند ماه پیش', 'چند سال پیش',
             'فوری', 'سریع', 'الان', 'همین الان',
             'دیر', 'زود', 'دیروز', 'امروز', 'فردا',
-            
-            // ===== اعداد =====
             'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه', 'ده',
             'یازده', 'دوازده', 'سیزده', 'چهارده', 'پانزده', 'شانزده',
             'هفده', 'هجده', 'نوزده', 'بیست',
@@ -589,13 +637,9 @@
             'ششم', 'هفتم', 'هشتم', 'نهم', 'دهم',
             'یکم', 'دوم', 'سوم', 'چهارم', 'پنجم',
             'صفر', 'صفرم', 'صفر ام',
-            
-            // ===== نشانه‌ها =====
             '؟', '!', '.', ',', ';', ':', '،', '؛',
             '(', ')', '[', ']', '{', '}', '"', '"',
             "'", "'", '«', '»', 'ـ', '—', '–',
-            
-            // ===== افعال رایج =====
             'گفت', 'گفتم', 'گفتی', 'گفتید', 'گفتند', 'گفته',
             'بگو', 'بگید', 'بفرمایید', 'بفرما',
             'رفت', 'رفتم', 'رفتی', 'رفتید', 'رفتند', 'رفته',
@@ -610,8 +654,6 @@
             'باید', 'نباید', 'شاید', 'ممکن', 'امکان',
             'توان', 'نتوان', 'می‌توان', 'می‌توانم', 'می‌توانی',
             'نمی‌توان', 'نمی‌توانم', 'نمی‌توانی',
-            
-            // ===== قیدها =====
             'همیشه', 'هرگز', 'هیچوقت', 'گاهی', 'گاه', 'بعضی', 'برخی',
             'خیلی', 'بسیار', 'کم', 'اندک', 'زیاد', 'فراوان',
             'کاملاً', 'کامل', 'کلا', 'دقیقاً', 'تقریباً', 'حدوداً',
@@ -627,8 +669,6 @@
             'کمتر', 'بیشتر', 'حداقل', 'حداکثر',
             'دست کم', 'حد اقل', 'بیش از حد',
             'کم و بیش', 'حدود', 'تقریباً',
-            
-            // ===== اسامی عمومی =====
             'آقا', 'خانم', 'دوست', 'رفیق', 'همراه', 'برادر', 'خواهر',
             'پدر', 'مادر', 'عمو', 'دایی', 'خاله', 'عمه',
             'لطفاً', 'خواهشاً', 'حاضر', 'بله', 'چشم', 'باشد', 'باشد که',
@@ -647,8 +687,6 @@
             'قسمت', 'بخش', 'قسمتی', 'بخشی',
             'نوع', 'گونه', 'مدل', 'سبک', 'شیوه',
             'روش', 'طریقه', 'ترتیب', 'نظام',
-            
-            // ===== کلمات اضافی دیگر =====
             'بعنوان', 'به عنوان', 'به صورت', 'به شکل', 'به نحو',
             'طبق', 'بر طبق', 'بر اساس', 'بر پایه', 'بر مبنای',
             'مطابق', 'برابر', 'برابر با', 'مشابه',
@@ -668,16 +706,12 @@
             'همینطور', 'همچنین', 'به همین ترتیب', 'به همین منوال',
             'و دیگر هیچ', 'و غیره', 'و مانند آن',
             'الخ', 'الی غیره', 'و امثال آن',
-            
-            // ===== افعال کمکی اضافی =====
             'می‌توان', 'می‌تواند', 'می‌توانیم', 'می‌توانید', 'می‌توانند',
             'نمی‌توان', 'نمی‌تواند', 'نمی‌توانیم', 'نمی‌توانید', 'نمی‌توانند',
             'باید', 'نباید', 'شاید', 'امکان دارد', 'امکان ندارد',
             'ممکن است', 'ممکن نیست', 'احتمال دارد', 'احتمال ندارد',
             'می‌شود', 'نمی‌شود', 'می‌شه', 'نمی‌شه',
             'بشه', 'نشه', 'بشود', 'نشود',
-            
-            // ===== حروف اضافه =====
             'در', 'به', 'از', 'با', 'بر', 'برای', 'بدون',
             'جز', 'غیر', 'مثل', 'مانند', 'همانند',
             'طبق', 'برطبق', 'براساس', 'برپایه', 'برمبنای',
@@ -686,8 +720,6 @@
             'بین', 'میان', 'لابلای', 'اطراف', 'پیرامون',
             'برابر', 'مقابل', 'جلوی', 'عقب', 'سمت',
             'طرف', 'سوی', 'جانب', 'جهت', 'قسمت',
-            
-            // ===== صفات رایج =====
             'خوب', 'بد', 'زیبا', 'زشت', 'بزرگ', 'کوچک',
             'بلند', 'کوتاه', 'پهن', 'باریک', 'سنگین', 'سبک',
             'گرم', 'سرد', 'گران', 'ارزان', 'راحت', 'سخت',
@@ -698,15 +730,11 @@
             'قوی', 'ضعیف', 'ثروتمند', 'فقیر', 'شاد', 'غمگین',
             'خوشحال', 'ناراحت', 'عصبانی', 'خشمگین', 'نگران', 'آرام',
             'پر انرژی', 'خسته', 'عاشق', 'امیدوار', 'ناامید',
-            
-            // ===== کلمات مکانی =====
             'اینجا', 'آنجا', 'همانجا', 'هرجا', 'هیچ جا',
             'بالا', 'پایین', 'چپ', 'راست', 'جلوی', 'پشت',
             'کنار', 'نزدیک', 'دور', 'داخل', 'بیرون',
             'روبرو', 'مقابل', 'سمت', 'طرف', 'سوی',
             'بین', 'میان', 'وسط', 'لابه‌لای',
-            
-            // ===== کلمات ارتباطی =====
             'در واقع', 'به عبارت دیگر', 'به بیان دیگر',
             'به طور کلی', 'به طور خاص', 'به طور مثال',
             'مثلاً', 'مثل این که', 'از جمله',
@@ -716,24 +744,18 @@
             'به این ترتیب', 'بر این اساس', 'بر همین اساس',
             'در غیر این صورت', 'در غیر اینصورت',
             'به هر حال', 'به هر صورت', 'به هر ترتیب',
-            
-            // ===== کلمات تردید =====
             'شاید', 'ممکن', 'احتمالاً', 'تقریباً', 'حدوداً',
             'نزدیک به', 'چیزی حدود', 'تا حدودی',
             'کمی', 'اندکی', 'مقداری', 'یه مقدار',
             'یه چند', 'چند تا', 'چندین',
             'ظاهراً', 'به نظر می‌رسد', 'گویی',
             'انگار', 'مثل این که', 'چنان که',
-            
-            // ===== کلمات تایید و رد =====
             'بله', 'آره', 'آری', 'چشم', 'حاضر',
             'نه', 'نخیر', 'خیر', 'هرگز',
             'قطعاً', 'مسلماً', 'به یقین', 'بدون شک',
             'حتماً', 'البت', 'قطعا', 'یقینا',
             'به هیچ وجه', 'به هیچ عنوان', 'به هیچ شکل',
             'اصلاً', 'کلاً', 'تماماً', 'کاملاً',
-            
-            // ===== کلمات اضافی ویژه سوالات =====
             'درباره', 'دربارۀ', 'در مورد', 'مربوط به',
             'اطلاعات', 'اطلاع', 'خبر', 'اخبار',
             'توضیح', 'توضیحات', 'شرح', 'تشریح',
@@ -746,8 +768,6 @@
             'علت', 'دلیل', 'سبب', 'موجب',
             'اثر', 'نتیجه', 'پیامد', 'عاقبت',
             'راه حل', 'پاسخ', 'جواب', 'راهکار',
-            
-            // ===== کلمات عامیانه =====
             'خب', 'خب', 'آره', 'آره', 'اوکی', 'باشه',
             'چشم', 'چشم', 'چشم', 'اوهوم', 'هوم',
             'نه', 'نه', 'نخیر', 'والا', 'نمیدونم',
@@ -764,7 +784,6 @@
         // ============================================================
 
         const keywordsDict = {
-            // ===== برندهای خودروسازی =====
             'بنز': 'مرسدس بنز (Mercedes-Benz) یک شرکت خودروسازی معروف آلمانی است که در شهر اشتوتگارت آلمان قرار دارد! 🚗',
             'مرسدس': 'مرسدس بنز (Mercedes-Benz) برند معروف خودروسازی آلمانی، مقر اصلی در اشتوتگارت! 🏭',
             'بی‌ام‌و': 'BMW شرکت خودروسازی آلمانی، مقر آن در مونیخ است! 🚗',
@@ -786,8 +805,6 @@
             'لامبورگینی': 'لامبورگینی برند ایتالیایی خودروهای اسپرت، مقر در بولونیا! 🇮🇹',
             'فراری': 'فراری برند ایتالیایی خودروهای اسپرت، مقر در مارانلو! 🏎️',
             'تسلا': 'تسلا شرکت خودروسازی برقی آمریکایی، مقر در آستین تگزاس! ⚡',
-            
-            // ===== شرکت‌های فناوری =====
             'اپل': 'شرکت اپل (Apple) در کوپرتینو، کالیفرنیا آمریکا قرار دارد! 🍎',
             'مایکروسافت': 'مایکروسافت در ردماند، واشنگتن آمریکاست! 💻',
             'گوگل': 'شرکت گوگل (Google) در مانتین ویو، کالیفرنیا آمریکاست! 🌐',
@@ -804,8 +821,6 @@
             'شیائومی': 'شیائومی شرکت چینی، مقر در پکن! 📱',
             'هواوی': 'هواوی شرکت چینی، مقر در شنژن! 📱',
             'سونی': 'سونی شرکت ژاپنی، مقر در توکیو! 🎮',
-
-            // ===== کشورها =====
             'ایران': 'ایران کشوری در خاورمیانه با پایتخت تهران! 🇮🇷',
             'آلمان': 'آلمان کشوری در اروپا با پایتخت برلین! 🇩🇪',
             'آمریکا': 'ایالات متحده آمریکا، کشوری در آمریکای شمالی! 🇺🇸',
@@ -814,8 +829,6 @@
             'ژاپن': 'ژاپن کشوری در آسیا با پایتخت توکیو! 🇯🇵',
             'چین': 'چین بزرگترین کشور آسیا با پایتخت پکن! 🇨🇳',
             'کره': 'کره جنوبی کشوری در آسیا با پایتخت سئول! 🇰🇷',
-
-            // ===== شهرها =====
             'تهران': 'تهران پایتخت ایران است! 🏛️',
             'اصفهان': 'اصفهان یکی از شهرهای تاریخی ایران! 🕌',
             'شیراز': 'شیراز شهر شعر و ادب ایران! 📜',
@@ -830,8 +843,6 @@
             'توکیو': 'توکیو پایتخت ژاپن!',
             'پکن': 'پکن پایتخت چین!',
             'سئول': 'سئول پایتخت کره جنوبی!',
-
-            // ===== علوم و فناوری =====
             'کامپیوتر': 'کامپیوتر یک دستگاه الکترونیکی برای پردازش داده‌هاست! 💻',
             'لپ‌تاپ': 'لپ‌تاپ کامپیوتر قابل حمل!',
             'موبایل': 'موبایل یا گوشی همراه، دستگاه ارتباطی مدرن! 📱',
@@ -841,8 +852,6 @@
             'جاوا': 'جاوا یک زبان برنامه‌نویسی شیءگراست! ☕',
             'لینوکس': 'لینوکس سیستم‌عامل آزاد! 🐧',
             'ویندوز': 'ویندوز سیستم‌عامل مایکروسافت!',
-            
-            // ===== مفاهیم =====
             'عشق': 'عشق زیباترین احساس جهان! ❤️',
             'دوستی': 'دوستی گنجینه زندگی! 🤝',
             'امید': 'امید فروغ زندگی! ✨',
@@ -851,10 +860,6 @@
             'صلح': 'صلح آرزوی همه انسان‌ها! ☮️',
             'موفقیت': 'موفقیت حاصل تلاش و پشتکار! 🏆'
         };
-
-        // ============================================================
-        //  احوالپرسی
-        // ============================================================
 
         const greetings = {
             'سلام': 'سلام! 😊 چطور میتونم بهت کمک کنم؟',
@@ -869,20 +874,12 @@
             'کجایی': 'من در دنیای دیجیتال هستم! 🌐'
         };
 
-        // ============================================================
-        //  سوالات و جواب‌ها
-        // ============================================================
-
         const questionAnswers = {
             'پایتون چیه': 'پایتون یک زبان برنامه‌نویسی قدرتمند و ساده است! 🐍',
             'کامپیوتر چیه': 'کامپیوتر یک دستگاه الکترونیکی هوشمنده! 💻',
             'اینترنت چیه': 'اینترنت شبکه جهانی اطلاعات! 🌐',
             'هوش مصنوعی چیه': 'هوش مصنوعی شبیه‌سازی هوش انسان در ماشین! 🤖'
         };
-
-        // ============================================================
-        //  پیام‌های ویژه برای سپهر
-        // ============================================================
 
         const vipMessages = [
             '🌟 سپهر عزیز! همیشه درخشان و موفق باشی!',
@@ -899,6 +896,7 @@
         let userEmail = null;
         let isLoggedIn = false;
         let isVipUser = false;
+        let currentCode = generateVerificationCode();
 
         // ============================================================
         //  توابع کمکی
@@ -924,8 +922,6 @@
         function extractKeywords(text) {
             const cleaned = cleanText(text);
             const found = [];
-            
-            // کلمات چندبخشی
             const multiWordKeys = Object.keys(keywordsDict).filter(k => k.includes(' '));
             for (const key of multiWordKeys) {
                 if (text.includes(key)) {
@@ -937,14 +933,11 @@
                     }
                 }
             }
-            
-            // کلمات تکی
             for (const word of cleaned) {
                 if (keywordsDict[word] && !found.includes(word)) {
                     found.push(word);
                 }
             }
-            
             return found;
         }
 
@@ -963,10 +956,53 @@
         }
 
         // ============================================================
+        //  توابع جستجو
+        // ============================================================
+
+        async function searchDuckDuckGo(query) {
+            try {
+                const encoded = encodeURIComponent(query);
+                const url = `https://api.duckduckgo.com/?q=${encoded}&format=json&no_html=1&skip_disambig=1`;
+                const response = await fetch(url);
+                const data = await response.json();
+                if (data.AbstractText) {
+                    return {
+                        text: data.AbstractText,
+                        url: data.AbstractURL || `https://duckduckgo.com/?q=${encoded}`,
+                        source: 'DuckDuckGo'
+                    };
+                }
+                return null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function searchWikipedia(query) {
+            try {
+                const encoded = encodeURIComponent(query);
+                const url = `https://fa.wikipedia.org/api/rest_v1/page/summary/${encoded}`;
+                const response = await fetch(url);
+                if (!response.ok) return null;
+                const data = await response.json();
+                if (data.extract) {
+                    return {
+                        text: data.extract,
+                        url: data.content_urls?.desktop?.page || `https://fa.wikipedia.org/wiki/${encoded}`,
+                        source: 'ویکی‌پدیا'
+                    };
+                }
+                return null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // ============================================================
         //  توابع پیام
         // ============================================================
 
-        function addMessage(text, isUser = false, isBot = false, wikiData = null, isVip = false) {
+        function addMessage(text, isUser = false, isBot = false, wikiData = null, isVip = false, files = null) {
             const div = document.createElement('div');
             let className = `msg ${isUser ? 'user' : 'bot'}`;
             if (isBot && isVip) {
@@ -984,14 +1020,85 @@
             const textNode = document.createTextNode(text);
             div.appendChild(textNode);
 
+            // نمایش فایل‌های آپلود شده
+            if (files && files.length > 0) {
+                const previewDiv = document.createElement('div');
+                previewDiv.className = 'file-preview';
+                for (const file of files) {
+                    const fileInfo = document.createElement('span');
+                    fileInfo.className = 'file-info';
+                    const icon = file.type.startsWith('image/') ? 'fa-image' :
+                                 file.type.startsWith('video/') ? 'fa-video' :
+                                 file.type.startsWith('audio/') ? 'fa-music' : 'fa-file';
+                    fileInfo.innerHTML = `<i class="fas ${icon}"></i> ${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+                    previewDiv.appendChild(fileInfo);
+
+                    if (file.type.startsWith('image/')) {
+                        const img = document.createElement('img');
+                        img.src = URL.createObjectURL(file);
+                        previewDiv.appendChild(img);
+                    } else if (file.type.startsWith('video/')) {
+                        const video = document.createElement('video');
+                        video.src = URL.createObjectURL(file);
+                        video.controls = true;
+                        video.style.maxWidth = '200px';
+                        video.style.maxHeight = '150px';
+                        previewDiv.appendChild(video);
+                    }
+                }
+                div.appendChild(previewDiv);
+            }
+
             if (wikiData) {
                 const link = document.createElement('a');
                 link.className = 'wiki-link';
                 link.target = '_blank';
-                link.href = wikiData.pageUrl;
-                link.innerHTML = `<i class="fas fa-wikipedia-w"></i> مطالعه بیشتر در ویکی‌پدیا`;
+                link.href = wikiData.url;
+                link.innerHTML = `<i class="fas fa-wikipedia-w"></i> ${wikiData.source} - مطالعه بیشتر`;
                 div.appendChild(link);
             }
+
+            const time = document.createElement('span');
+            time.className = 'time';
+            const now = new Date();
+            time.textContent = now.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+            div.appendChild(time);
+
+            messagesArea.appendChild(div);
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+
+        function addFileMessage(files) {
+            const div = document.createElement('div');
+            div.className = 'msg user';
+            const textNode = document.createTextNode(`📎 ${files.length} فایل آپلود شد:`);
+            div.appendChild(textNode);
+
+            const previewDiv = document.createElement('div');
+            previewDiv.className = 'file-preview';
+            for (const file of files) {
+                const fileInfo = document.createElement('span');
+                fileInfo.className = 'file-info';
+                const icon = file.type.startsWith('image/') ? 'fa-image' :
+                             file.type.startsWith('video/') ? 'fa-video' :
+                             file.type.startsWith('audio/') ? 'fa-music' : 'fa-file';
+                fileInfo.innerHTML = `<i class="fas ${icon}"></i> ${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+                previewDiv.appendChild(fileInfo);
+
+                if (file.type.startsWith('image/')) {
+                    const img = document.createElement('img');
+                    img.src = URL.createObjectURL(file);
+                    previewDiv.appendChild(img);
+                } else if (file.type.startsWith('video/')) {
+                    const video = document.createElement('video');
+                    video.src = URL.createObjectURL(file);
+                    video.controls = true;
+                    video.style.maxWidth = '200px';
+                    video.style.maxHeight = '150px';
+                    previewDiv.appendChild(video);
+                }
+            }
+            div.appendChild(previewDiv);
 
             const time = document.createElement('span');
             time.className = 'time';
@@ -1042,8 +1149,18 @@
         //  پردازش ورودی
         // ============================================================
 
-        async function processUserInput(text) {
+        async function processUserInput(text, files = null) {
             const trimmed = text.trim();
+            
+            // نمایش فایل‌ها
+            if (files && files.length > 0) {
+                addFileMessage(files);
+                // پاسخ به آپلود فایل
+                const fileNames = files.map(f => f.name).join('، ');
+                botReply(`📁 فایل‌های ${fileNames} با موفقیت دریافت شد! ${files.length} فایل.`, null, isVipUser);
+                return;
+            }
+
             if (!trimmed) return;
 
             addMessage(trimmed, true, false);
@@ -1054,7 +1171,6 @@
                 return;
             }
 
-            // احوالپرسی
             const greeting = checkGreeting(trimmed);
             if (greeting) {
                 const prefix = userName ? `${userName} جان! ` : '';
@@ -1062,7 +1178,6 @@
                 return;
             }
 
-            // سوالات مستقیم
             const qAnswer = checkQuestion(trimmed);
             if (qAnswer) {
                 const prefix = userName ? `${userName} جان! ` : '';
@@ -1070,7 +1185,6 @@
                 return;
             }
 
-            // کلمات کلیدی
             const keywords = extractKeywords(trimmed);
             if (keywords.length > 0) {
                 const answer = keywordsDict[keywords[0]];
@@ -1079,9 +1193,38 @@
                 return;
             }
 
-            // پاسخ پیش‌فرض
-            const prefix = userName ? `${userName} جان! ` : '';
-            botReply(prefix + 'متوجه نشدم! لطفاً واضح‌تر بپرس یا موضوع دیگری بگو.');
+            // جستجوی ویکی‌پدیا و DuckDuckGo
+            showTyping();
+            try {
+                const [wikiResult, ddgResult] = await Promise.all([
+                    searchWikipedia(trimmed),
+                    searchDuckDuckGo(trimmed)
+                ]);
+
+                hideTyping();
+
+                if (wikiResult) {
+                    const prefix = userName ? `${userName} جان! ` : '';
+                    const msg = `${prefix}${wikiResult.text.substring(0, 300)}${wikiResult.text.length > 300 ? '...' : ''}`;
+                    addMessage(msg, false, true, wikiResult, isVipUser);
+                    return;
+                }
+
+                if (ddgResult) {
+                    const prefix = userName ? `${userName} جان! ` : '';
+                    const msg = `${prefix}${ddgResult.text.substring(0, 300)}${ddgResult.text.length > 300 ? '...' : ''}`;
+                    addMessage(msg, false, true, ddgResult, isVipUser);
+                    return;
+                }
+
+                hideTyping();
+                const prefix = userName ? `${userName} جان! ` : '';
+                botReply(prefix + 'متوجه نشدم! لطفاً واضح‌تر بپرس یا موضوع دیگری بگو.');
+            } catch (e) {
+                hideTyping();
+                const prefix = userName ? `${userName} جان! ` : '';
+                botReply(prefix + 'خطا در جستجو! لطفاً دوباره تلاش کن.');
+            }
         }
 
         // ============================================================
@@ -1147,6 +1290,7 @@
                     addMessage(`🤖 سلام ${userName} عزیز!`, false, true);
                     addMessage(`📧 به Sepehr AI خوش آمدید!`, false, true);
                     addMessage(`🔑 برای خروج، کلید x را بزنید`, false, true);
+                    addMessage(`📎 برای آپلود فایل از دکمه کلیپ استفاده کنید`, false, true);
                 }
             }, 300);
         }
@@ -1225,6 +1369,7 @@
                     } else {
                         addMessage(`🤖 سلام دوباره ${userName} عزیز!`, false, true);
                         addMessage(`📧 به Sepehr AI خوش آمدید!`, false, true);
+                        addMessage(`📎 برای آپلود فایل از دکمه کلیپ استفاده کنید`, false, true);
                     }
                 }, 300);
                 return true;
@@ -1251,9 +1396,10 @@
         const displayName = document.getElementById('displayName');
         const displayEmail = document.getElementById('displayEmail');
         const vipBadge = document.getElementById('vipBadge');
+        const fileInput = document.getElementById('fileInput');
+        const fileBtn = document.getElementById('fileBtn');
 
-        let currentCode = generateVerificationCode();
-        verifyCodeSpan.textContent = currentCode;
+        let uploadedFiles = [];
 
         // ============================================================
         //  رویدادها
@@ -1266,9 +1412,12 @@
 
         sendBtn.addEventListener('click', () => {
             const text = chatInput.value.trim();
-            if (text) {
+            const files = uploadedFiles.length > 0 ? [...uploadedFiles] : null;
+            if (text || files) {
                 chatInput.value = '';
-                processUserInput(text);
+                const f = files;
+                uploadedFiles = [];
+                processUserInput(text, f);
             }
         });
 
@@ -1279,11 +1428,27 @@
             }
         });
 
+        fileBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (fileInput.files.length > 0) {
+                for (const file of fileInput.files) {
+                    uploadedFiles.push(file);
+                }
+                fileInput.value = '';
+                chatInput.placeholder = `${uploadedFiles.length} فایل آماده ارسال است...`;
+            }
+        });
+
         exitBtn.addEventListener('click', logout);
 
         // ============================================================
         //  راه‌اندازی
         // ============================================================
+
+        verifyCodeSpan.textContent = currentCode;
 
         const autoLoggedIn = tryAutoLogin();
 
@@ -1302,6 +1467,8 @@
         console.log('👤 نام: سپهر');
         console.log('📧 ایمیل: s75577947@gmail.com');
         console.log('🔒 رمز: sepehr.1394');
+        console.log('📎 قابلیت آپلود فایل اضافه شد!');
+        console.log('🔍 جستجوی ویکی‌پدیا و DuckDuckGo فعال شد!');
     </script>
 </body>
-</html>
+                            </html>
